@@ -14,7 +14,7 @@ import { Context as NativeContext, Service } from '@deepseek-ai/cordis'
 import { profileComposition } from './profile-composition.ts'
 import { Config, type NotificationsConfig as LiveNotificationsConfig } from '../src/config.ts'
 import { PACKAGE_NAME, PLUGIN_ROW_ID } from '../src/constants.ts'
-import * as nativePrimitives from '@deepseek-ai/dsh-client-ui-primitives'
+import * as nativePrimitives from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { onTestFinished } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Blob as NodeBlob, File as NodeFile } from 'node:buffer'
@@ -142,7 +142,11 @@ it('edits each category without autosaving and performs permission or preview on
   expect(screen.getAllByRole('switch')).toHaveLength(5)
   expect(screen.getAllByRole('checkbox')).toHaveLength(8)
   expect(controls.requestPermission).not.toHaveBeenCalled(); expect(controls.preview).not.toHaveBeenCalled(); expect(controls.test).not.toHaveBeenCalled()
-  fireEvent.change(screen.getByRole('combobox', { name: 'Sound for Reply needed' }), { target: { value: 'alert' } })
+  const soundMenu = screen.getByRole('button', { name: 'Sound for Reply needed' })
+  fireEvent.click(soundMenu)
+  fireEvent.click(screen.getByRole('menuitem', { name: en.alert }))
+  expect(soundMenu.getAttribute('aria-expanded')).toBe('false')
+  expect(soundMenu.getAttribute('aria-description')).toBe(en.alert)
   fireEvent.click(screen.getByRole('switch', { name: en.approval }))
   expect(controls.saveSettings).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: 'Preview Reply needed' }))
@@ -213,7 +217,9 @@ it('only offers discarding a draft once another revision has landed', () => {
 it('keeps local permission and audio tests available while host preferences are read-only', () => {
   const controls = settingsFixture(false)
   render(<NotificationsSettings {...controls.props} />)
-  for (const field of screen.getAllByRole('combobox')) expect((field as HTMLSelectElement).disabled).toBe(true)
+  const choiceButtons = screen.getAllByRole<HTMLButtonElement>('button').filter(field => field.getAttribute('aria-haspopup') === 'menu')
+  expect(choiceButtons).toHaveLength(5)
+  for (const field of choiceButtons) expect(field.disabled).toBe(true)
   expect((screen.getByRole('button', { name: en.allow }) as HTMLButtonElement).disabled).toBe(false)
   fireEvent.click(screen.getByRole('button', { name: 'Preview Work interrupted' }))
   expect(controls.preview).toHaveBeenCalledWith('alert', 80, 'interrupted')
@@ -225,7 +231,7 @@ it('shows accepted push preferences and preview even when the remote form has no
   controls.props.useNotificationSettings = selector => selector({ status: 'unavailable', value: undefined, writable: false, revision: undefined })
   Object.assign(controls.props, { useNotificationPreferences: (selector: (value: NotificationSettings | undefined) => unknown) => selector(preferences) })
   render(<NotificationsSettings {...controls.props} />)
-  expect((screen.getByRole('combobox', { name: 'Sound for Conversation completed' }) as HTMLSelectElement).value).toBe('chime')
+  expect(screen.getByRole('button', { name: 'Sound for Conversation completed' }).getAttribute('aria-description')).toBe(en.chime)
   fireEvent.click(screen.getByRole('button', { name: 'Preview Conversation completed' }))
   expect(controls.preview).toHaveBeenCalledWith('chime', 80, 'completed')
   expect(controls.saveSettings).not.toHaveBeenCalled()
@@ -357,7 +363,7 @@ it('keeps per-kind local audio import and removal available in the read-only hos
   controls.props.useNotificationSettings = selector => selector({ status: 'ready', writable: false, revision: 7, value: { ...preferences, approval: { enabled: true, sound: 'custom' } } })
   controls.props.useNotificationCapabilities = selector => selector({ supported: true, secure: true, permission: 'granted', audio: 'unknown', failed: false, customAvailable: true, customFiles: { approval: { name: 'my-notice.wav', type: 'audio/wav', size: 2 } } })
   render(<NotificationsSettings {...controls.props} />)
-  expect(screen.getByText('my-notice.wav').getAttribute('title')).toBe('my-notice.wav')
+  expect(screen.getByText('my-notice.wav').matches('[data-notification-file]')).toBe(true)
   const input = screen.getByLabelText('Audio file for Approval needed')
   const file = new File([new Uint8Array([1, 2])], 'replacement.wav', { type: 'audio/wav' })
   fireEvent.change(input, { target: { files: [file] } })
@@ -384,7 +390,7 @@ function releasedSettingsClient<T>(name: string): T {
   let factory: ((load: NodeJS.Require) => T) | undefined
   runInNewContext(readFileSync(entry, 'utf8'), { window: { __ModuleLoader__: { load(row: { factory: (load: NodeJS.Require) => T }) { factory = row.factory } } }, URL, structuredClone, AbortController, AbortSignal, queueMicrotask, console })
   if (!factory) throw new Error('Missing published settings client factory')
-  return factory(Object.assign((id: string) => id === '@deepseek-ai/dsh-client-ui-primitives' ? nativePrimitives : local(id), local))
+  return factory(Object.assign((id: string) => id === '@deepseek-ai/dsh-client-ui-primitives/client' ? nativePrimitives : local(id), local))
 }
 it('persists notification volume through the published ConfigForm and Host ConfigEditor mutation seam', async () => {
   const home = await mkdtemp(join(tmpdir(), 'cyaness-notification-mutation-')), host = new NativeContext(), browser = new NativeContext()

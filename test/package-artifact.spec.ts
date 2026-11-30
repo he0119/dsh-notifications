@@ -26,9 +26,9 @@ const CLIENT_EXTERNALS = [
   'react-dom',
   '@deepseek-ai/cordis',
   '@deepseek-ai/dsh-client-store',
-  '@deepseek-ai/dsh-client-ui-slots',
-  '@deepseek-ai/dsh-client-ui-primitives',
-  '@deepseek-ai/dsh-client-ui-dockkit',
+  '@deepseek-ai/dsh-client-ui-slots/client',
+  '@deepseek-ai/dsh-client-ui-primitives/client',
+  '@deepseek-ai/dsh-client-ui-dockkit/client',
 ]
 
 it('loads the built Host entry with its declared exports', async () => {
@@ -62,6 +62,7 @@ it('emits the browser artifact as one module-table script', async () => {
   expect(/return module\.exports;\s*\}\s*\}\);\s*(\/\/# sourceMappingURL=[^\n]*)?\s*$/.test(source)).toBe(true)
   const requires = [...source.matchAll(/require\("([^"]+)"\)/g)].map(match => match[1]!)
   for (const specifier of requires) expect(CLIENT_EXTERNALS, `non-baseline Client require ${specifier}`).toContain(specifier)
+  expect(requires).toContain('@deepseek-ai/dsh-client-ui-primitives/client')
   expect(source).toContain('dshNotifications')
   expect(source).not.toContain('cyanessNotifications')
 })

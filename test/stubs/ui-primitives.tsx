@@ -1,5 +1,5 @@
 /**
- * `@deepseek-ai/dsh-client-ui-primitives` 的测试替身。
+ * `@deepseek-ai/dsh-client-ui-primitives/client` 的测试替身。
  *
  * 真实包是一个大控件库：它的产物直接 import 了 shiki、katex、micromark、simple-icons 等一整套渲染
  * 依赖（却没有在自己的 package.json 里声明）。本包的界面只用它的几个入口——按钮、开关、状态点、
@@ -9,7 +9,7 @@
  * 替身只保证**语义**：可访问名字、禁用状态、勾选与点击都照真实控件的行为走；外观不参与断言。
  * 官方控件自身的渲染由宿主负责，本包测的是自己那一层接线。
  */
-import type { CSSProperties, ReactNode, Ref } from 'react'
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react'
 import { createElement, useEffect, useRef } from 'react'
 
 /** 关掉最上层弹窗用的选择器：真实包认它自己那套 class，这里只认测试里用 `data-shortcut-modal` 标出来的弹窗。 */
@@ -31,35 +31,30 @@ export function closeTopModal(_root?: Document): boolean {
   return true
 }
 
-interface ButtonProps {
-  children?: ReactNode
-  disabled?: boolean
-  onClick?: () => void
+interface ButtonProps extends ComponentPropsWithoutRef<'button'> {
   size?: string
   variant?: string
-  className?: string
-  style?: CSSProperties
-  'aria-label'?: string
-  title?: string
-  type?: 'button' | 'submit'
 }
 
 /** 真实按钮的最小等价物：`size` / `variant` 是外观属性，不进 DOM。 */
-export function Button({ children, disabled, onClick, className, style, type = 'button', ...rest }: ButtonProps) {
-  return createElement(
-    'button',
-    {
-      type,
-      disabled,
-      onClick,
-      className,
-      style,
-      'aria-label': rest['aria-label'],
-      title: rest.title,
-      'data-stub': 'button',
-    },
-    children,
-  )
+export function Button({ size: _size, variant: _variant, type = 'button', ...props }: ButtonProps) {
+  return <button {...props} type={type} data-stub="button" />
+}
+
+export function Checkbox({ label, checked, disabled, onChange }: {
+  label: string; checked: boolean; disabled?: boolean; onChange: (checked: boolean) => void
+}) {
+  return <label><input type="checkbox" checked={checked} disabled={disabled} onChange={event => onChange(event.currentTarget.checked)} />{label}</label>
+}
+
+export function IconChevronDownOutlineRegular() { return <span aria-hidden="true" /> }
+
+export function Menu({ anchor, open, items, onSelect }: {
+  anchor: ReactNode; open: boolean; items: readonly { id: string; label: ReactNode }[]; onSelect: (id: string) => void
+}) {
+  return <span>{anchor}{open && <span role="menu">{items.map(({ id, label }) =>
+    <button key={id} type="button" role="menuitem" onClick={() => onSelect(id)}>{label}</button>,
+  )}</span>}</span>
 }
 
 interface SwitchProps {

@@ -63,8 +63,9 @@ pnpm run typecheck && pnpm run build && pnpm test && pnpm run check:package
 违反一次就静默坏掉、且每轮都要在上下文里的门：
 
 - **浏览器半侧只 `require` 平台基线模块**：`react`、`react/jsx-runtime`、`react-dom`、
-  `@deepseek-ai/cordis`、`dsh-client-store`、`dsh-client-ui-slots`、`dsh-client-ui-primitives`、
-  `dsh-client-ui-dockkit`——这些在 `tsdown.config.ts` 的 `CLIENT_BASELINE` 里保持外置，其余内联。
+  `@deepseek-ai/cordis`、`@deepseek-ai/dsh-client-store`，以及 `dsh-client-ui-slots`、
+  `dsh-client-ui-primitives`、`dsh-client-ui-dockkit` 的 `/client` 入口。这些模块在 `tsdown.config.ts`
+  的 `CLIENT_BASELINE` 里保持外置，其余内联。
   要引新的非基线模块，先确认宿主提供它，再同时改那张表和 `test/package-artifact.spec.ts` 的外置清单。
 - **标识符不许和 Cyaness Tools 混用**：npm 包名 `@he0119/dsh-notifications`、插件行 id
   `dsh-notifications`、接口命名空间 `dshNotifications`、Service Worker 路径 `/dsh-notifications/sw.js`、
