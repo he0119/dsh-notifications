@@ -1,5 +1,5 @@
 /** IndexedDB persistence of device-local notification audio. */
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from './support/harness.mjs'
 import { IDBFactory, IDBObjectStore as FakeObjectStore } from 'fake-indexeddb'
 import { createCustomSoundStore, type CustomSoundStore } from '../src/client/logic/custom-sounds.ts'
 

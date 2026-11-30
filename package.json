@@ -56,7 +56,7 @@
     "prebuild": "node -e \"require('node:fs').rmSync('lib', { recursive: true, force: true })\"",
     "build": "node src/runtime/generate.mjs && tsdown --concurrency 1",
     "typecheck": "node src/runtime/generate.mjs && tsc -p tsconfig.json && tsc -p tsconfig.client.json",
-    "test": "node src/runtime/generate.mjs && vitest run",
+    "test": "node src/runtime/generate.mjs && node --test --test-isolation=none --import ./test/support/setup.mjs \"test/**/*.spec.ts\" \"test/**/*.spec.tsx\"",
     "check:package": "node scripts/check-package.mjs",
     "pack:release": "npm run build && node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\" && npm pack --pack-destination ./artifacts",
     "pretest": "pnpm run build",
@@ -116,7 +116,6 @@
     "react-dom": "18.3.1",
     "tsdown": "^0.23.0",
     "typescript": "^5.9.0",
-    "vitest": "^4.1.8",
     "yaml": "^2.9.1",
     "zustand": "~4.5.7",
     "@deepseek-ai/cordis-plugin-group": "~1.2.0-alpha.1"

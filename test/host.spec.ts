@@ -1,7 +1,7 @@
 /** Notification delivery follows committed Native Session boundaries without reading history. */
 import { Context } from '@deepseek-ai/cordis'
 import SessionStore, { SessionId, type TurnEndReason } from '@deepseek-ai/dsh-session'
-import { expect, it, vi, type TestContext } from 'vitest'
+import { expect, it, vi, type TestContext } from './support/harness.mjs'
 import AgentLoop from '@deepseek-ai/dsh-agent-loop'
 import { mountAgentLoopTestDependencies } from '@deepseek-ai/dsh-agent-loop-testkit'
 import { LlmAdapter, LlmError, createUserMessage, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'

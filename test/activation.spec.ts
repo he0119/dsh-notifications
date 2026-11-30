@@ -1,5 +1,5 @@
 /** Protocol handoff requests, without claiming that a native window was restored. */
-import { expect, it, vi } from 'vitest'
+import { expect, it, vi } from './support/harness.mjs'
 import { Worker } from 'node:worker_threads'
 import { EventEmitter } from 'node:events'
 import { tmpdir } from 'node:os'

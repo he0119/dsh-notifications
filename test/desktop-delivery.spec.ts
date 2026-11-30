@@ -1,6 +1,5 @@
-// @vitest-environment jsdom
 /** Native system submission is a separate boundary from Android and DOM Notification. */
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from './support/harness.mjs'
 import { createNotificationDelivery } from '../src/client/logic/delivery.ts'
 import type { DesktopNotificationFactory, DesktopPopup } from '../src/client/logic/desktop-types.ts'
 const preferences={popupMode:'always' as const,soundEnabled:false,volume:0,completed:{enabled:true,sound:'none' as const},interrupted:{enabled:true,sound:'none' as const},question:{enabled:true,sound:'none' as const},approval:{enabled:true,sound:'none' as const}}

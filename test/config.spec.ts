@@ -1,7 +1,7 @@
 /** Native notification preferences remain independently configurable after serialization. */
 import Schema from '@deepseek-ai/schemastery'
 import { resolveConfig } from '@deepseek-ai/cordis'
-import { expect,it } from 'vitest'
+import { expect,it } from './support/harness.mjs'
 import { Config, readNotificationsConfig } from '../src/config.ts'
 it('has distinct default sounds and independently saves each notification category',()=>{
  const read=readNotificationsConfig

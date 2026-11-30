@@ -1,4 +1,4 @@
-import {expect,it} from 'vitest'
+import {expect,it} from './support/harness.mjs'
 import {normalizeNotificationPreferences} from '../src/client/logic/preferences.ts'
 it('upgrades legacy native form values that omit newer audio fields',()=>{
  const value=normalizeNotificationPreferences({desktop:false,completed:{enabled:false}})!

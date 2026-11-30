@@ -2,7 +2,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, it } from 'vitest'
+import { expect, it } from './support/harness.mjs'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 const NOTES = join(ROOT, '.agents/notes')

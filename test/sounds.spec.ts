@@ -1,5 +1,4 @@
-/** @vitest-environment jsdom */
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from './support/harness.mjs'
 import { createSoundPlayer } from '../src/client/logic/sounds.ts'
 
 class ContextFixture {

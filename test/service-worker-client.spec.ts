@@ -1,6 +1,5 @@
-/** @vitest-environment jsdom */
-// @vitest-environment-options {"url":"https://dsh.example/app"}
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+// @test-environment-options {"url":"https://dsh.example/app"}
+import { afterEach, beforeEach, expect, it, vi } from './support/harness.mjs'
 import { createServiceWorkerNotifications } from '../src/client/logic/service-worker-client.ts'
 import { NOTIFICATION_ACTIVATION_MESSAGE, NOTIFICATION_WORKER_PATH, NOTIFICATION_WORKER_SCOPE } from '../src/service-worker.ts'
 

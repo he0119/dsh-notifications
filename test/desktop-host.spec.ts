@@ -1,6 +1,6 @@
 /** Host activation ownership, replay and acknowledgement through its public interface. */
 import { randomUUID } from 'node:crypto'
-import { expect, it, vi } from 'vitest'
+import { expect, it, vi } from './support/harness.mjs'
 import { createDesktopNotificationHost } from '../src/desktop-host.ts'
 function fixture(){let activate!:(id:string)=>void;const carrier={supported:true,show:vi.fn(async()=>true),close:vi.fn(async()=>{}),dispose:vi.fn(async()=>{})};const allowed=new Set(['root-a','root-b']);const host=createDesktopNotificationHost({createCarrier:callback=>{activate=callback;return carrier},allowsSession:id=>allowed.has(id)});return{host,carrier,allowed,activate:(owner:string,id:string)=>activate(owner+':'+id)}}
 it('routes two cards to their own desktop and replays a click until acknowledged',async()=>{
