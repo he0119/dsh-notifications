@@ -5,7 +5,7 @@
 
 ## 环境
 
-- Node 22.19 或更新（仓库在 Node 24 上开发）。
+- Node 24.22.3 或更新（与 DSH 0.2.3-alpha.3 一致）。
 - 依赖用 **pnpm** 安装（`packageManager` 固定版本，锁文件是 `pnpm-lock.yaml`）；发布到 npm 用的是 npm 自己的 CLI。
 - 本仓库的 DSH 开发依赖固定为 **0.2.3-alpha.3**，通过 `engines.dsh` 和 DSH 对等依赖声明兼容范围。
   DSH 按 `engines.dsh` 检查宿主版本，预发布版也参与匹配。npm 单独检查对等依赖。

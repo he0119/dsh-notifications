@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           # 与 engines 的下限一致：不会无意中依赖更高版本的 Node。
-          node-version: 22.19.0
+          node-version: 24.22.3
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile

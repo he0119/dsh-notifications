@@ -38,10 +38,10 @@ jobs:
       # 安装依赖用 pnpm（版本取自 package.json 的 packageManager），发布那一步仍然用 npm 自己的 CLI。
       - uses: pnpm/action-setup@v4
 
-      # 发布固定用 Node 24：它在本包 engines 的支持范围里，并自带满足可信发布要求（>= 11.5.1）的 npm 11。
+      # 发布固定用 Node 24.22.3：它与 DSH 0.2.3-alpha.3 的 engines 下限一致，并自带满足可信发布要求（>= 11.5.1）的 npm 11。
       - uses: actions/setup-node@v5
         with:
-          node-version: 24.11.0
+          node-version: 24.22.3
           registry-url: https://registry.npmjs.org
           cache: pnpm
 

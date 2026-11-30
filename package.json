@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "离开 DSH 窗口后的会话提醒：任务完成、意外中止、需要回答或等待审批时，用声音和系统弹窗提醒，点击返回对应会话。",
   "type": "module",
-  "packageManager": "pnpm@11.7.0",
+  "packageManager": "pnpm@12.23.0",
   "main": "lib/index.js",
   "icon": "./icon.svg",
   "exports": {
@@ -27,7 +27,7 @@
     "LICENSE"
   ],
   "engines": {
-    "node": "^22.19.0 || >=24.0.0",
+    "node": "^24.22.3 || >=26.13.1",
     "dsh": "^0.2.3-alpha.3"
   },
   "dsh": {
@@ -105,7 +105,7 @@
     "@deepseek-ai/schemastery": "~3.20.0-alpha.1",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.2",
-    "@types/node": "^22.20.0",
+    "@types/node": "^24.0.0",
     "@types/react": "^18.3.31",
     "@types/react-dom": "~18.3.0",
     "fake-indexeddb": "^6.2.6",
