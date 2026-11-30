@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from './support/harness.mjs'
 import {
   LAUNCHER_DIRECTORY_NAME,
   LAUNCHER_EXECUTABLE_NAME,

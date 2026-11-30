@@ -1,5 +1,5 @@
 import { runInNewContext } from 'node:vm'
-import { expect, it, vi } from 'vitest'
+import { expect, it, vi } from './support/harness.mjs'
 import { NOTIFICATION_ACTIVATION_MESSAGE, NOTIFICATION_WORKER_SCRIPT } from '../src/service-worker.ts'
 
 function worker(windows: { url: string; focused?: boolean; focus: ReturnType<typeof vi.fn>; postMessage: ReturnType<typeof vi.fn> }[] = []) {

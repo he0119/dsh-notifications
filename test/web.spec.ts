@@ -1,6 +1,6 @@
 import { Context } from '@deepseek-ai/cordis'
 import WebServer from '@deepseek-ai/dsh-host-webserver'
-import { expect, it } from 'vitest'
+import { expect, it } from './support/harness.mjs'
 import { installNotificationWorkerRoute } from '../src/web.ts'
 import { NOTIFICATION_WORKER_PATH, NOTIFICATION_WORKER_SCRIPT } from '../src/service-worker.ts'
 

@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { expect, it } from 'vitest'
+import { expect, it } from './support/harness.mjs'
 
 /** Modules the Host artifact may require at run time: the install environment resolves all of them. */
 const HOST_EXTERNALS = [

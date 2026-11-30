@@ -22,9 +22,24 @@ pnpm run check:package # 用 npm 自己的打包规则核对发布内容（要�
 pnpm run pack:release # 构建并打包到 artifacts/
 ```
 
+
+### 测试怎么跑
+
+`pnpm test` 是 `node --test --test-isolation=none --import ./test/support/setup.mjs`，四个部分：
+
+- `--test-isolation=none`：全部文件在同一个进程里依次跑。默认的 `node --test` 会给每个测试文件起子进程，
+  在 DSH 的 Windows 沙箱里会因为子进程拿不到命名管道而 EPERM。
+- `test/support/setup.mjs`：注册下面那个 loader，并把 jsdom 的全局铺好（整份测试都跑在 jsdom 里）。
+- `test/support/loader.mjs`：用 `typescript` 就地转译 `.ts` / `.tsx`——JSX 和 `src/runtime` 里的标准装饰器
+  Node 自己不会处理——并把两个官方客户端包解析到 `test/stubs/` 的替身；CSS 文件当成空模块。
+- `test/support/harness.mjs`：`describe` / `it` / `expect` / `vi` 的实现，接在 `node:test` 与 `node:assert`
+  上，只实现测试真正用到的那部分语义。要加新写法就在这里补，别指望它自动支持。
+
+文件顶部写 `// @test-environment-options {"url": "https://dsh.example/app"}` 可以给这一份测试换
+`location`（默认是 `http://localhost:3000/`）。
 ### 测试里的两个替身，以及为什么还要留 zustand / immer
 
-`test/stubs/` 里放着两个官方客户端包的替身，`vitest.config.ts` 用 `resolve.alias` 换上去：
+`test/stubs/` 里放着两个官方客户端包的替身，`test/support/loader.mjs` 的 `resolve` 钩子换上去：
 
 - `ui-primitives.tsx`：官方控件库的产物会顺带 import 一整套渲染依赖（shiki、katex、micromark、
   simple-icons、clsx、anser、diff……），而它们没在该包的 `package.json` 里声明。本包的测试只用其中

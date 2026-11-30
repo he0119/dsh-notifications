@@ -2,7 +2,7 @@
 import { mkdir, mkdtemp, readFile, rm, stat, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from './support/harness.mjs'
 import { createWindowsNotifications, type WindowsNotificationCarrier, type WindowsNotificationOptions, type WindowsPowerShellResult } from '../src/windows/carrier.ts'
 import {
   NOTIFICATION_ACTIVATION_PATH,

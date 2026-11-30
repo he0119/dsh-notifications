@@ -1,5 +1,4 @@
-/** @vitest-environment jsdom */
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from './support/harness.mjs'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { runInNewContext } from 'node:vm'

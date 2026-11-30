@@ -28,7 +28,7 @@ export interface NotificationClient {
 export interface NotificationDelivery extends NotificationClient { deliver(event: NotificationEvent, valid?: () => boolean): Promise<void>; dismiss(id: string): void; dispose(): Promise<void> }
 const kinds: readonly NotificationKind[] = ['completed', 'interrupted', 'question', 'approval']
 /** Own notifications and audio; popup focus policy never suppresses eligible sound. */
-export function createNotificationDelivery(preferences: () => NotificationSettings | undefined, openSession: (id: string) => void | Promise<void>, copy: NotificationCopy, selectedSession: () => string | undefined = () => undefined, titleGetter: (id: string) => string | undefined = () => undefined, custom?: CustomSoundStore, desktopFactory?: DesktopNotificationFactory): NotificationDelivery {
+export function createNotificationDelivery(preferences: () => NotificationSettings | undefined, openSession: (id: string) => void | Promise<void>, copy: NotificationCopy, selectedSession: () => string | undefined = () => undefined, titleGetter: (id: string) => string | undefined = () => undefined, custom?: CustomSoundStore, desktopFactory?: DesktopNotificationFactory, workerFactory: typeof createServiceWorkerNotifications = createServiceWorkerNotifications): NotificationDelivery {
   let disposed = false, constructorUnavailable = false, readVersion = 0
   let cancelTest: (() => void) | undefined
   let testVersion = 0, testPopupId: string | undefined
@@ -46,7 +46,7 @@ export function createNotificationDelivery(preferences: () => NotificationSettin
     try { if (id !== undefined) await openSession(id); update({ activationFailed: false }); return !disposed }
     catch (_activationFailure) { update({ activationFailed: true }); return false }
   }
-  const worker = createServiceWorkerNotifications(id => activate(id).then(() => undefined))
+  const worker = workerFactory(id => activate(id).then(() => undefined))
   const desktop = desktopFactory?.(async id => { if (!await activate(id)) throw new Error('Could not open the notification conversation') })
   const player = createSoundPlayer(audio => update({ audio }), custom)
   const classify = (error: unknown): CustomSoundStoreErrorCode | 'invalid-audio' => error instanceof CustomAudioDecodeError ? 'invalid-audio' : error instanceof CustomSoundStoreError ? error.code : 'storage'

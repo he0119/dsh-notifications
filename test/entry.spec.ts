@@ -1,7 +1,7 @@
 /** The plugin entry mounts with real Session state and registers its public worker route. */
 import { Context, Service } from '@deepseek-ai/cordis'
 import SessionStore from '@deepseek-ai/dsh-session'
-import { expect, it } from 'vitest'
+import { expect, it } from './support/harness.mjs'
 import { apply, Config, inject, name } from '../src/index.ts'
 import { NOTIFICATION_WORKER_PATH, NOTIFICATION_WORKER_SCOPE } from '../src/service-worker.ts'
 

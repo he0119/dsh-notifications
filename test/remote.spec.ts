@@ -1,7 +1,7 @@
 /** Native notification stream and fixed desktop activation honor caller session access. */
 import { Context } from '@deepseek-ai/cordis'
 import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
-import { expect,it,vi } from 'vitest'
+import { expect,it,vi } from './support/harness.mjs'
 import { Notifications } from '../src/runtime/index.ts'
 import type { NotificationDeliveryFrame, NotificationSettings } from '../src/runtime/types.ts'
 it('streams current preferences without exposing hidden sessions and only activates permitted targets',async()=>{

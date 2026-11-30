@@ -1,5 +1,5 @@
 /** Windows desktop popups: short owner-scoped native ids, readiness and acknowledgement. */
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from './support/harness.mjs'
 import { Context } from '@deepseek-ai/cordis'
 import type { DesktopNotificationFrame, DesktopNotificationRequest } from '../src/client/logic/desktop-types.ts'
 import { createDesktopNotificationClient, DESKTOP_OWNER_KEY } from '../src/client/logic/desktop-client.ts'
