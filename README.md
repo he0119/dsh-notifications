@@ -8,11 +8,15 @@
 
 ## 安装
 
-1. 打开 DSH 的插件管理器，选「添加插件」。
-2. 填包名 `@he0119/dsh-notifications`，安装，按提示重启。
-3. 打开左侧「插件」页，找到「通知」，在它那一格里调整选项。
+需要 DSH `0.2.3-alpha.3` 及以上。
 
-本地开发时可以直接装目录：装当前仓库的目录路径，或先 `pnpm run pack:release` 再用 `artifacts/` 里的 tarball。
+```sh
+npx @deepseek-ai/dsh@alpha plugin --profile web add @he0119/dsh-notifications
+```
+
+`web` 是 profile 名，换成你在用的那个；装完重启它（`npx @deepseek-ai/dsh@alpha web`）。
+
+装完在 **插件** 页点开「通知」，选项在它那一格里。
 
 ## 能提醒什么
 

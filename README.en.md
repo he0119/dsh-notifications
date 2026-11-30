@@ -8,11 +8,15 @@ Requires DSH **^0.2.3-alpha.3**. Notification settings use its public UI control
 
 ## Install
 
-1. Open the DSH plugin manager and choose Add plugin.
-2. Enter the package name `@he0119/dsh-notifications`, install, and restart when asked.
-3. Open **Plugins** in the sidebar, pick the notification plugin, and adjust the options in its card.
+Requires DSH `0.2.3-alpha.3` or newer.
 
-For local development you can install the checkout directory, or run `pnpm run pack:release` and install the tarball from `artifacts/`.
+```sh
+npx @deepseek-ai/dsh@alpha plugin --profile web add @he0119/dsh-notifications
+```
+
+`web` is the profile name; use yours, then restart it (`npx @deepseek-ai/dsh@alpha web`).
+
+Open **Plugins**, pick the notification plugin, and the options are in its card.
 
 ## What it can alert you about
 

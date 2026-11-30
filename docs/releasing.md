@@ -11,7 +11,11 @@ pnpm run check:package   # 用 npm 自己的打包规则核对内容（要先 bu
 pnpm run pack:release    # 构建并打包到 artifacts/，产物是 he0119-dsh-notifications-<版本>.tgz
 ```
 
-`artifacts/` 里的 tarball 可以直接装进 DSH 试用：插件管理器里选「添加插件」，装这个文件。
+`artifacts/` 里的 tarball 可以直接装进 DSH 试用：
+
+```sh
+npx @deepseek-ai/dsh@alpha plugin --profile <name> add ./artifacts/he0119-dsh-notifications-<版本>.tgz
+```
 它和发到 npm 的那份是同一套 `files` 白名单打出来的。
 
 ## 正式发布
