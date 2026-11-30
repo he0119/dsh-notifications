@@ -2,7 +2,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import { flushSync } from 'react-dom'
-import { closeTopModal, modalSelector } from '@deepseek-ai/dsh-client-ui-primitives'
+import { closeTopModal, modalSelector } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SessionPendingInteraction } from '@deepseek-ai/dsh-client-ui-session/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'

@@ -5,8 +5,8 @@ import { createRequire } from 'node:module'
 import { runInNewContext } from 'node:vm'
 import { createElement, useRef, useState } from 'react'
 import { act, cleanup, render } from '@testing-library/react'
-import * as nativePrimitives from '@deepseek-ai/dsh-client-ui-primitives'
-import { useModalLayer } from '@deepseek-ai/dsh-client-ui-primitives'
+import * as nativePrimitives from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { useModalLayer } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Context, Service } from '@deepseek-ai/cordis'
 import { SessionId as sessionId } from '@deepseek-ai/dsh-session/types'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -151,7 +151,7 @@ function nativeClient<T>(name: string, from = createRequire(import.meta.url)): T
   let factory: ((load: NodeJS.Require) => T) | undefined
   runInNewContext(source, { window: { __ModuleLoader__: { load(row: { factory: (load: NodeJS.Require) => T }) { factory = row.factory } } }, URL, AbortController, AbortSignal, queueMicrotask, console, setTimeout, clearTimeout, performance })
   if (!factory) throw new Error('Missing native client factory')
-  const load = Object.assign((id: string): object => id === '@deepseek-ai/dsh-client-ui-primitives' ? nativePrimitives : id.startsWith('@deepseek-ai/') && id.endsWith('/client') ? nativeClient<object>(id.slice(0, -7), local) : local(id), local)
+  const load = Object.assign((id: string): object => id === '@deepseek-ai/dsh-client-ui-primitives/client' ? nativePrimitives : id.startsWith('@deepseek-ai/') && id.endsWith('/client') ? nativeClient<object>(id.slice(0, -7), local) : local(id), local)
   return factory(load)
 }
 function NativeSettingsLayer({ rejection }: { rejection?: () => void }) {

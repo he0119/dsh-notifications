@@ -7,11 +7,8 @@
 
 - Node 22.19 或更新（仓库在 Node 24 上开发）。
 - 依赖用 **pnpm** 安装（`packageManager` 固定版本，锁文件是 `pnpm-lock.yaml`）；发布到 npm 用的是 npm 自己的 CLI。
-- 开发时对照的 DSH 版本是 **0.2.3-alpha.2**（`package.json` 的 `devDependencies` 全是这个版本）。
-- 对外声明的版本要求：`engines.dsh` 写 `^0.2.3-alpha.2`，所有 `@deepseek-ai/dsh*` 的 peer 区间也用这一版。
-  DSH 用**自己的版本**判断兼容，并且让预发布版参与区间匹配；`engines.dsh` 存在时 peer 区间不参与兼容判断，
-  只影响 npm 的安装提示。浏览器端从这一版起只读 `ctx.uiSession.pendingInteractions`，0.2.2 没有这个成员，
-  所以不再声明兼容更早的版本。
+- 本仓库的 DSH 开发依赖固定为 **0.2.3-alpha.3**，通过 `engines.dsh` 和 DSH 对等依赖声明兼容范围。
+  DSH 按 `engines.dsh` 检查宿主版本，预发布版也参与匹配。npm 单独检查对等依赖。
 
 ## 常用命令
 
@@ -31,7 +28,7 @@ pnpm run pack:release # 构建并打包到 artifacts/
 
 - `ui-primitives.tsx`：官方控件库的产物会顺带 import 一整套渲染依赖（shiki、katex、micromark、
   simple-icons、clsx、anser、diff……），而它们没在该包的 `package.json` 里声明。本包的测试只用其中
-  四个入口（按钮、勾选框、设置表单外框、关掉最上层弹窗），替身按**语义**实现：可访问名字、禁用状态、
+  少量入口（按钮、菜单、勾选框、设置表单外框、关闭弹窗等），替身实现可访问名字、禁用状态、
   勾选与点击照真实控件走，外观不参与断言。于是那二十来个渲染依赖不必进本仓库的开发依赖。
 - `client-store.ts`：真实实现基于 zustand + immer；本包只用到「不可变快照 + 订阅」，替身是二十来行。
 
@@ -54,7 +51,7 @@ pnpm run pack:release # 构建并打包到 artifacts/
   koffi 是 `@deepseek-ai/dsh-fs-local` 的原生绑定，随测试用的 DSH 开发依赖带进来；本包不 import 它，
   但安装过程得过这一关。
 - `minimumReleaseAgeExclude`：pnpm 11 默认不让发布不满 24 小时的版本进入安装结果，`--frozen-lockfile`
-  也会逐条验。本包跟着 DSH 的 `0.2.3-alpha.2` 这一代走，而它发布当天就得装上，所以那一代每条都按版本
+  也会逐条验。本包跟着 DSH 的 `0.2.3-alpha.3` 这一代走，而它发布当天就得装上，所以那一代每条都按版本
   精确放行；过了 24 小时窗口，整段可以删掉。
 
 `src/runtime/generated/` 和 `lib/` 都是产物，已在 `.gitignore` 里。`generate` 会调用 `@deepseek-ai/dsh-typert-generator`，用本包的包名分析 `src/runtime/index.ts` 里的 `@Remote` 方法，生成宿主要用的一份、浏览器用的一份。
@@ -104,4 +101,3 @@ pnpm run pack:release # 构建并打包到 artifacts/
 
 本地打包试用、改版本号打标签、推标签之后工作流做什么、npm 那边要先配什么，都在
 [releasing.md](releasing.md)。
-

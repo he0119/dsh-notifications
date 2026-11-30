@@ -14,6 +14,6 @@ export interface NotificationSettingsInjected {
   importCustomSound: NotificationClient['importCustomSound']
   removeCustomSound: NotificationClient['removeCustomSound']
 }
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap { dshNotifications: NotificationKey }
 }

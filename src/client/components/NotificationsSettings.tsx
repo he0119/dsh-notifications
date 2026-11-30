@@ -3,10 +3,9 @@ import { DEFAULT_RULES, DEFAULT_SOUND_ENABLED, DEFAULT_VOLUME, defaultPopupMode 
 /** Native revision-fenced settings and user-activated notification checks. */
 import { Fragment, useId, useRef, useState } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
-import { Button, SettingsForm, StateDot, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Checkbox, IconChevronDownOutlineRegular, Menu, SettingsForm, StateDot, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 // 这一行只为类型：插件页的插槽名与 props 由官方插件管理器声明。
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
@@ -22,6 +21,11 @@ export interface NotificationForm extends ObservableSnapshot<ConfigFormSnapshot<
 export type NotificationSettingsProps = PropsRuntime<'plugins.bundle.config'> & InjectFace<NotificationSettingsInjected> & PropsLocale<typeof LOCALE_NS>
 const kinds: readonly NotificationKind[] = ['completed', 'interrupted', 'question', 'approval']
 const sounds: readonly NotificationSound[] = ['none', 'soft', 'double', 'chime', 'alert', 'custom']
+const popupModes = [
+  { id: 'never', label: 'popupNever' },
+  { id: 'unfocused', label: 'popupUnfocused' },
+  { id: 'always', label: 'popupAlways' },
+] as const
 /** 「会话完成」下面那组勾选项：自动跑起来的回合结束时算不算完成。 */
 const wakeOptions = [
   { field: 'userTurns', note: 'userTurnsNote' },
@@ -33,17 +37,39 @@ const wakeOptions = [
   { field: 'pluginWake', note: 'pluginWakeNote' },
   { field: 'otherWake', note: 'otherWakeNote' },
 ] as const
-/**
- * 画这张通知配置卡：一个决定一行，排布与 DSH 设置页一致——左边一句话，右边它的控件。
- *
- * 开关用官方 `Switch`：设置页里的开关就是在开/关一项能力，比拿 `Checkbox` 再改它内部排布稳；
- * 状态颜色交给 `StateDot`，不自己画圆点。其余都是原生控件（select、range），整张卡读起来像宿主页面。
- */
+function ChoiceMenu<T extends string>({ label, value, options, disabled, onChange }: {
+  label: string
+  value: T
+  options: readonly { id: T; label: string }[]
+  disabled: boolean
+  onChange: (value: T) => void
+}) {
+  const [expanded, setExpanded] = useState(false)
+  const open = expanded && !disabled
+  const selected = options.find(option => option.id === value)?.label
+  return <Menu
+    align="end" portal autoFocus open={open} items={options} selectedId={value}
+    onClose={() => setExpanded(false)}
+    onSelect={id => {
+      const option = options.find(item => item.id === id)
+      if (option && !disabled) onChange(option.id)
+      setExpanded(false)
+    }}
+    anchor={<Button size="sm" variant="outline" disabled={disabled}
+      aria-label={label} aria-description={selected} aria-haspopup="menu" aria-expanded={open}
+      onClick={() => setExpanded(current => !current)}>
+      {selected}<IconChevronDownOutlineRegular size={12} />
+    </Button>}
+  />
+}
+
+/** 通知配置卡。状态、设置项和保存动作使用 DSH 的公开控件。 */
 export function NotificationsSettings(props: NotificationSettingsProps) {
   // 列表里那一行只画一句摘要，由插件页自己排版；这张表单只在整页时出现。
   if (props.view === 'summary') return null
   const { t } = props
   const wakeId = useId()
+  const volumeId = useId()
   const snapshot = props.useNotificationSettings(value => value)
   const capability = props.useNotificationCapabilities(value => value)
   const accepted = props.useNotificationPreferences(value => value)
@@ -56,7 +82,7 @@ export function NotificationsSettings(props: NotificationSettingsProps) {
   const conflicted = draft !== null && draft.revision !== snapshot.revision
   /** 某一行偏离出厂值时才出现的「恢复默认」：只把这一字段填回默认，仍由「保存更改」写。 */
   const resetLink = (current: NotificationSettings, name: string, changed: boolean, restore: (from: NotificationSettings) => NotificationSettings) => changed
-    ? <button type="button" className={styles.reset} disabled={blocked} aria-label={t('resetFor', { name })} onClick={() => change(restore(current))}>{t('reset')}</button>
+    ? <Button size="sm" variant="ghost" disabled={blocked} aria-label={t('resetFor', { name })} onClick={() => change(restore(current))}>{t('reset')}</Button>
     : null
   const change = (next: NotificationSettings): void => { if (blocked) return; setDraft({ value: next, revision: draft?.revision ?? snapshot.revision }); setWrite('idle') }
   const discard = (): void => { setDraft(null); setWrite('idle') }
@@ -101,15 +127,13 @@ export function NotificationsSettings(props: NotificationSettingsProps) {
       {value !== undefined && <Fragment>
         <div className={styles.row}>
           <div className={styles.rowMain}>
-            <label className={styles.rowTitle} htmlFor="dsh-notifications-popup-mode">{t('popupMode')}</label>
+            <span className={styles.rowTitle}>{t('popupMode')}</span>
           </div>
           <div className={styles.rowActions}>
             {resetLink(value, t('popupMode'), (value.popupMode ?? defaultPopupMode(value.desktop)) !== defaultPopupMode(value.desktop), current => ({ ...current, popupMode: defaultPopupMode(value.desktop) }))}
-            <select id="dsh-notifications-popup-mode" className={styles.select} value={value.popupMode ?? (value.desktop ? 'unfocused' : 'never')} disabled={blocked} onChange={event => { const popupMode = event.currentTarget.value; if (popupMode === 'never' || popupMode === 'unfocused' || popupMode === 'always') change({ ...value, popupMode }) }}>
-              <option value="never">{t('popupNever')}</option>
-              <option value="unfocused">{t('popupUnfocused')}</option>
-              <option value="always">{t('popupAlways')}</option>
-            </select>
+            <ChoiceMenu label={t('popupMode')} value={value.popupMode ?? defaultPopupMode(value.desktop)} disabled={blocked}
+              options={popupModes.map(({ id, label }) => ({ id, label: t(label) }))}
+              onChange={popupMode => change({ ...value, popupMode })} />
           </div>
         </div>
         <div className={styles.row}>
@@ -123,13 +147,13 @@ export function NotificationsSettings(props: NotificationSettingsProps) {
         </div>
         <div className={styles.row}>
           <div className={styles.rowMain}>
-            <label className={styles.rowTitle} htmlFor="dsh-notifications-volume">{t('volume')}</label>
+            <label className={styles.rowTitle} htmlFor={volumeId}>{t('volume')}</label>
             <p className={styles.rowHint}>{t('volumeHint')}</p>
           </div>
           <div className={styles.rowActions}>
             {resetLink(value, t('volume'), value.volume !== DEFAULT_VOLUME, current => ({ ...current, volume: DEFAULT_VOLUME }))}
-            <output className={styles.output} htmlFor="dsh-notifications-volume">{value.volume}%</output>
-            <input id="dsh-notifications-volume" className={styles.slider} type="range" min={0} max={100} step={1} value={value.volume} disabled={blocked} onChange={event => { const volume = event.currentTarget.valueAsNumber; if (Number.isFinite(volume)) change({ ...value, volume }) }} />
+            <output className={styles.output} htmlFor={volumeId}>{value.volume}%</output>
+            <input id={volumeId} className={styles.slider} type="range" min={0} max={100} step={1} value={value.volume} disabled={blocked} onChange={event => { const volume = event.currentTarget.valueAsNumber; if (Number.isFinite(volume)) change({ ...value, volume }) }} />
           </div>
         </div>
         {kinds.map(kind => {
@@ -144,9 +168,9 @@ export function NotificationsSettings(props: NotificationSettingsProps) {
               </div>
               <div className={styles.rowActions}>
                 {resetLink(value, t(kind), value[kind].enabled !== DEFAULT_RULES[kind].enabled || value[kind].sound !== DEFAULT_RULES[kind].sound, current => ({ ...current, [kind]: { ...DEFAULT_RULES[kind] } }))}
-                <select className={styles.select} aria-label={t('soundFor', { kind: t(kind) })} value={value[kind].sound} disabled={blocked} onChange={event => { const sound = sounds.find(item => item === event.currentTarget.value); if (sound !== undefined) change({ ...value, [kind]: { ...value[kind], sound } }) }}>
-                  {sounds.map(sound => <option key={sound} value={sound}>{t(sound)}</option>)}
-                </select>
+                 <ChoiceMenu label={t('soundFor', { kind: t(kind) })} value={value[kind].sound} disabled={blocked}
+                   options={sounds.map(id => ({ id, label: t(id) }))}
+                   onChange={sound => change({ ...value, [kind]: { ...value[kind], sound } })} />
                 <Button size="sm" variant="ghost" aria-label={t('previewFor', { kind: t(kind) })} disabled={capability.audio === 'unsupported'} onClick={() => { void props.preview(value[kind].sound, value.volume, kind) }}>{t('preview')}</Button>
                 <Switch className={styles.toggle} label={t(kind)} checked={value[kind].enabled} disabled={blocked} onChange={enabled => change({ ...value, [kind]: { ...value[kind], enabled } })} />
               </div>
@@ -156,7 +180,7 @@ export function NotificationsSettings(props: NotificationSettingsProps) {
               <div className={styles.rowMain}>
                 <span className={styles.subTitle}>{t('custom')}</span>
                 <p className={styles.rowHint}>
-                  <span data-notification-file title={file?.name ?? t('noFile')}>{file?.name ?? t('noFile')}</span>
+                   <span data-notification-file>{file?.name ?? t('noFile')}</span>
                   {' · '}{customStatus}
                 </p>
               </div>
@@ -169,15 +193,11 @@ export function NotificationsSettings(props: NotificationSettingsProps) {
             {/* 「会话完成」下面这组：勾上哪些额外时机也算一次完成（照子智能体那张卡的可勾选列表）。 */}
             {kind === 'completed' && value.completed.enabled && <fieldset className={styles.group}>
               <legend>{t('wakeGroup')}</legend>
-              {wakeOptions.map(option => <label key={option.field} className={styles.groupItem}>
-                {/* 名字只取标题，说明挂成描述：读屏先报「目标每轮」，再补一句它是什么。 */}
-                <input type="checkbox" checked={value[option.field]} disabled={blocked} aria-label={t(option.field)} aria-describedby={`${wakeId}-${option.field}`}
-                  onChange={event => change({ ...value, [option.field]: event.currentTarget.checked })} />
-                <span className={styles.groupText}>
-                  <span className={styles.groupTitle}>{t(option.field)}</span>
-                  <span className={styles.groupNote} id={`${wakeId}-${option.field}`}>{t(option.note)}</span>
-                </span>
-              </label>)}
+               {wakeOptions.map(option => <div key={option.field} className={styles.groupItem} role="group" aria-describedby={`${wakeId}-${option.field}`}>
+                 <Checkbox label={t(option.field)} checked={value[option.field]} disabled={blocked}
+                   onChange={checked => change({ ...value, [option.field]: checked })} />
+                 <p className={styles.groupNote} id={`${wakeId}-${option.field}`}>{t(option.note)}</p>
+               </div>)}
             </fieldset>}
           </Fragment>
         })}
