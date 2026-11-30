@@ -1,5 +1,4 @@
-# 本仓库只有一个包，这里没有 `packages:` —— 这个文件只承载 pnpm 的设置（pnpm 10+ 起，pnpm 自己的
-# 设置以 pnpm-workspace.yaml 为准）。
+# 本仓库只有一个包，这里没有 `packages:` —— 这个文件只承载 pnpm 的设置。
 #
 # nodeLinker: hoisted
 #   pnpm 默认的 isolated 布局靠 junction/symlink 组织依赖树；在 Windows 沙箱下实测这种布局会让
@@ -103,7 +102,7 @@ minimumReleaseAgeExclude:
   - '@deepseek-ai/dsh-workspace@0.2.3-alpha.3'
   - '@deepseek-ai/schemastery@3.20.0-alpha.1'
 
-# 从 pnpm 11 起，没被放行的构建会让安装直接失败（10 只打印提示）。本仓库的依赖里
+# 从 pnpm 11 起，没被放行的构建会让安装直接失败。本仓库的依赖里
 # 只有 koffi 带构建脚本：它是 `@deepseek-ai/dsh-fs-local` 的原生绑定，随测试用的 DSH 开发依赖带进来，
 # 本包的源码与测试都不 import 它。放行它的构建，安装过程才不会在 CI 上停在这一条。
 allowBuilds:
