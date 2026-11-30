@@ -1,5 +1,8 @@
 /**
- * 发布内容自检：把 `package.json` 的 `files` 白名单真的过一遍 npm 的打包规则。
+ * 发布内容自检：把 `package.json` 的 `files` 白名单真的过一遍打包器的规则。
+ *
+ * 用发布那一步同一个打包器（`pnpm pack`）而不是复述 `files` 规则：发布走的是 `pnpm publish`，
+ * 两者只差最后那一下 PUT；复述一遍等于又写一份会和打包器漂移的实现。
  *
  * 核对三件只有发布那一刻才会暴露的事：
  * 1. 运行期文件一个都不少（`lib/index.js`、`lib/client.js`、`cordis.patch.yml`、语言文件、图标）；
@@ -14,51 +17,64 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
-/** 用当前 node 直接跑 npm 自己的 JS 入口：不经过 PATH，也不起 shell。 */
-function resolveNpmCli() {
-  const nodeDir = dirname(process.execPath)
-  const candidates = [
-    join(nodeDir, 'node_modules', 'npm', 'bin', 'npm-cli.js'),
-    join(nodeDir, '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js'),
-  ]
-  const found = candidates.find(existsSync)
-  assert.ok(found, `找不到 npm 的 JS 入口，试过：\n  ${candidates.join('\n  ')}`)
-  return found
+/**
+ * 找到 pnpm，并给出「怎么跑它」。
+ *
+ * 优先用 `npm_execpath`：`pnpm run` 会把 pnpm 自己的入口放在这个变量里（corepack 是 `.cjs`，独立二进制
+ * 是原生可执行文件），两种都能直接跑，版本就是这次跑脚本的版本。没有这个变量（例如直接
+ * `node scripts/check-package.mjs`）时退回 PATH 上的 `pnpm`。
+ */
+function resolvePnpm() {
+  const execpath = process.env.npm_execpath
+  if (execpath !== undefined && existsSync(execpath) && basename(execpath).includes('pnpm')) {
+    return /\.[cm]?js$/.test(execpath)
+      ? { command: process.execPath, args: [execpath], shell: false }
+      : { command: execpath, args: [], shell: false }
+  }
+  // Windows 上 `pnpm` 是 `.cmd`，要经过 shell 才起得来；POSIX 不需要。
+  return process.platform === 'win32'
+    ? { command: 'pnpm.cmd', args: [], shell: true }
+    : { command: 'pnpm', args: [], shell: false }
 }
 
-// 让 npm 的缓存与日志写进一次性临时目录，别碰用户真实的 ~/.npm。
+// 让 pnpm 把缓存与存储写进一次性临时目录，别碰用户真实的 ~/.cache/pnpm。
+// 受限环境（开发就在 DSH 的文件沙箱里）下用户缓存目录可能不可写，那会以「环境不对」的样子失败，
+// 断言指不到真正的原因。
 const sandbox = mkdtempSync(join(tmpdir(), 'dsh-notifications-check-'))
 let packed
+const pnpm = resolvePnpm()
 try {
   packed = spawnSync(
-    process.execPath,
-    [resolveNpmCli(), 'pack', '--dry-run', '--json', '--ignore-scripts'],
+    pnpm.command,
+    // 跳过生命周期脚本：本包没有 prepack/prepare，但万一将来加了，也不该在自检里顺带跑构建。
+    // --ignore-scripts：packageManager 钉在 pnpm 12，这个旗标它认；更早的 pnpm 不认。
+    [...pnpm.args, 'pack', '--dry-run', '--json', '--ignore-scripts'],
     {
       cwd: root,
       encoding: 'utf8',
       maxBuffer: 32 * 1024 * 1024,
+      shell: pnpm.shell,
       env: {
         ...process.env,
         npm_config_cache: sandbox,
-        npm_config_logs_dir: join(sandbox, '_logs'),
+        npm_config_store_dir: join(sandbox, 'store'),
+        XDG_CACHE_HOME: join(sandbox, 'cache'),
         npm_config_update_notifier: 'false',
-        npm_config_fund: 'false',
-        npm_config_audit: 'false',
       },
     },
   )
 } finally {
   rmSync(sandbox, { recursive: true, force: true })
-}
-assert.equal(packed.status, 0, `npm pack 失败：\n${packed.stderr || packed.error?.message}`)
+}assert.equal(packed.status, 0, `pnpm pack 失败：\n${packed.stderr || packed.error?.message}`)
 
-const [manifest] = JSON.parse(packed.stdout)
+// pnpm 的 --json 是一层对象（{ name, version, filename, files }），npm 是只含一个元素的数组。
+const manifest = JSON.parse(packed.stdout)
 const shipped = new Set(manifest.files.map(file => file.path))
 
 // 1. 运行期文件：装进宿主之后真的会被读到的那些。
@@ -110,4 +126,4 @@ const names = [...patch.matchAll(/^\s*name:\s*(.+)$/gm)].map(match => match[1].t
 assert.ok(names.length > 0, 'cordis.patch.yml 里没有 name 行')
 for (const name of names) assert.equal(name, pkg.name, `cordis.patch.yml 的 name 与包名不一致：${name}`)
 
-console.log(JSON.stringify({ package: pkg.name, version: pkg.version, files: shipped.size, checked: REQUIRED.length }))
+console.log(`check-package: ok（${shipped.size} 个文件）`)

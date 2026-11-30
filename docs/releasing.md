@@ -40,7 +40,7 @@ git push origin main --follow-tags
    `1.2.3`；那个提交还必须在 `main` 上。三件事有一件不成立就停在 npm 之外。
 3. **装依赖、构建、包内容自检**：`lib/` 不进 git，靠 `prepublishOnly` 现场编译，所以这一步不能省。
 4. **该版本是否已在 npm 上**：已经在就跳过发布并视为成功——重跑同一次工作流不会报错。
-5. **发布**：`npm publish`，凭据由 npm 的可信发布（OIDC）现场换，仓库里不存 token。
+5. **发布**：`pnpm publish`，凭据由 npm 的可信发布（OIDC）现场换，仓库里不存 token。
 6. **建 GitHub Release**：发布确认之后才建；已存在就跳过。变更列表由 GitHub 按提交生成，起点是上一个
    标签。
 
@@ -49,20 +49,20 @@ git push origin main --follow-tags
 - **包名归属**：`@he0119/dsh-notifications` 挂在 npm 账号 `he0119` 的 scope 下，发布者要属于该 scope；
   换人维护要先转到新的 scope，旧 scoped 名字不跟着包走。
 - **可信发布**：在 npm 包的 Settings → Trusted publishing 里登记 GitHub 仓库与工作流文件名
-  `publish.yml`。没登记时工作流会在 `npm publish` 那一步被拒（`E404` 或 `ENEEDAUTH`），
+  `publish.yml`。没登记时工作流会在 `pnpm publish` 那一步被拒（`E404` 或 `ENEEDAUTH`），
   不会误发。
 - **新包要先有一次手动发布**：设置页只在包已经存在于 npm 上之后才有，所以全新包名得先用
-  `npm publish` 发一次（需要在终端里输一次 OTP），再去配可信发布。配好之后，npm 要求这份配置在
+  `pnpm publish` 发一次（需要在终端里输一次 OTP），再去配可信发布。配好之后，npm 要求这份配置在
   **2 天内完成一次由 CI 发起的成功发布**才算生效，否则过期要删掉重配——所以配完紧接着打一个标签，
   别等。手动发的那一次不算验证：工作流会在「判断该版本是否已经发布」那步跳过它。
 
 如果改用长期 token 发布（在仓库里存 `NPM_TOKEN`，工作流里配 `NODE_AUTH_TOKEN`），要同时改两处：
-`npm publish --provenance`，以及给 `package.json` 补上指向本仓库的 `repository` —— 来源证明要求
+`pnpm publish --provenance`，以及给 `package.json` 补上指向本仓库的 `repository` —— 来源证明要求
 两者都在。
 
 ## 出错时
 
-- **刚发的版本查不到**：`npm publish` 成功时会打印 `Your package is being processed and may take a
+- **刚发的版本查不到**：`pnpm publish` 成功时会打印 `Your package is being processed and may take a
   few minutes to become available`。这期间 `npm view` 与 tarball 地址都是 404，属于等待而不是失败
   （0.1.1 实测 285 秒后才可查）。别在这时重发。
 

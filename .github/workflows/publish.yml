@@ -27,7 +27,7 @@ jobs:
     permissions:
       # contents: write 是给最后那步建 Release 的；npm 那两步不需要它。
       contents: write
-      # 可信发布：npm 用 OIDC 换一次性的短期凭据，不需要在仓库里存 token。
+      # 可信发布：pnpm 用 OIDC 换一次性的短期凭据，不需要在仓库里存 token。
       id-token: write
     steps:
       # fetch-depth: 0 —— 下面的落点校验要判断标签是不是 origin/main 的祖先，浅克隆没有这段历史。
@@ -35,15 +35,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      # 安装依赖用 pnpm（版本取自 package.json 的 packageManager），发布那一步仍然用 npm 自己的 CLI。
-      - uses: pnpm/action-setup@v4
-
-      # 发布固定用 Node 24.22.3：它与 DSH 0.2.3-alpha.3 的 engines 下限一致，并自带满足可信发布要求（>= 11.5.1）的 npm 11。
-      - uses: actions/setup-node@v5
+      # 发布固定使用 Node 24.22.3：与 DSH 0.2.3-alpha.3 的 engines 下限一致；可信发布要的 OIDC 由 pnpm 用它换。
+      # pnpm 版本取自 package.json 的 packageManager；install: false 让装依赖排在标签校验之后。
+      - uses: pnpm/setup@v3
         with:
-          node-version: 24.22.3
-          registry-url: https://registry.npmjs.org
-          cache: pnpm
+          runtime: node@24.22.3
+          cache: true
+          install: false
 
       - name: 校验标签与 package.json
         run: |
@@ -51,9 +49,9 @@ jobs:
           tag="${GITHUB_REF#refs/tags/}"
           version="${tag#v}"
 
-          # 标签必须能解析成 x.y.z（可带预发布后缀）。package.json 由发布提交写好版本号，这里只核对、
+          # 标签必须能解析成 x.y.z（不接受预发布后缀）。package.json 由发布提交写好版本号，这里只核对、
           # 不改写：对齐会让 workflow 去「修正」一个本该让人看见的不一致。
-          node -e 'if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(process.argv[1])) { console.error("无效版本号: " + process.argv[1]); process.exit(1) }' "$version"
+          node -e 'if (!/^\d+\.\d+\.\d+$/.test(process.argv[1])) { console.error("无效版本号: " + process.argv[1]); process.exit(1) }' "$version"
 
           file_version="$(node -p 'require("./package.json").version')"
           if [ "$file_version" != "$version" ]; then
@@ -69,11 +67,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # lib/ 不进 git，靠 npm publish 的 prepublishOnly 现场编译；check job 装的那份依赖不会跨 job
+      # lib/ 不进 git，靠 pnpm publish 的 prepublishOnly 现场编译；check job 装的那份依赖不会跨 job
       # 带过来，所以这里自己装一次、自己构建一次。
       - run: pnpm run build
 
-      # 包内容自检与 npm publish 之间只差最后那一下 PUT：这里红灯就是发布红灯。
+      # 包内容自检与 pnpm publish 之间只差最后那一下 PUT：这里红灯就是发布红灯。
       - run: pnpm run check:package
 
       - name: 判断该版本是否已经发布
@@ -89,11 +87,11 @@ jobs:
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # 这里的 npm 不带 --provenance：可信发布已经由 npm 用这次 OIDC 身份签名来源。换成长期 token
-      # 发布（仓库里存 NPM_TOKEN）时要显式加 --provenance，并先给 package.json 补上 repository。
+      # 不写 --provenance：可信发布由 pnpm 用这次 OIDC 身份签名来源，显式开关是多余的。换成长期 token
+      # 发布（仓库里存 NPM_TOKEN）时，才要显式加 --provenance 并给 package.json 补上 repository。
       - name: 发布到 npm
         if: steps.check.outputs.skip != 'true'
-        run: npm publish
+        run: pnpm publish --no-git-checks
 
       - name: 该版本已存在，跳过发布
         if: steps.check.outputs.skip == 'true'

@@ -16,17 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # pnpm 的版本不在 workflow 里写死：action-setup 读 package.json 的 packageManager，与本地
-      # 用同一个版本。它必须排在 setup-node 前面——下面的 cache: pnpm 要靠它算 store 路径。
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v5
+      # 一行装好 pnpm 与 Node：pnpm 版本取自 package.json 的 packageManager，Node 钉在 engines 的下限。
+      # require-lockfile 让这一步本身就是 --frozen-lockfile 安装，不再单开一条 install。
+      - uses: pnpm/setup@v3
         with:
-          # 与 engines 的下限一致：不会无意中依赖更高版本的 Node。
-          node-version: 24.22.3
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
+          runtime: node@24.22.3
+          cache: true
+          require-lockfile: true
 
       # 先按本包自己的接口定义生成编解码文件（typecheck / test 也会各自生成一遍，不依赖这一步的产物）。
       - run: pnpm run generate
