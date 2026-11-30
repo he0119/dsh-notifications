@@ -5,7 +5,7 @@
 
 ## 环境
 
-- Node 22.19 或更新（仓库在 Node 24 上开发）。
+- Node 24.22.3 或更新（与 DSH 0.2.3-alpha.3 一致）。
 - 依赖用 **pnpm** 安装（`packageManager` 固定版本，锁文件是 `pnpm-lock.yaml`）；发布到 npm 用的是 npm 自己的 CLI。
 - 本仓库的 DSH 开发依赖固定为 **0.2.3-alpha.3**，通过 `engines.dsh` 和 DSH 对等依赖声明兼容范围。
   DSH 按 `engines.dsh` 检查宿主版本，预发布版也参与匹配。npm 单独检查对等依赖。
@@ -46,11 +46,11 @@ pnpm run pack:release # 构建并打包到 artifacts/
 - `nodeLinker: hoisted`：pnpm 默认的 isolated 布局只把直接依赖链到 `node_modules` 根下，测试里
   间接用到的包（例如 `@deepseek-ai/dsh-llm`、`@deepseek-ai/cordis-plugin-include`）就解析不到，
   报 `Cannot find package`。hoisted 还原成与 npm 一样的扁平真实目录。
-  注意键名是**驼峰**：写成 kebab 的 `node-linker` 会被 pnpm 11 静默忽略，布局仍然是 isolated。
+  注意键名是**驼峰**：写成 kebab 的 `node-linker` 从 pnpm 11 起会被静默忽略，布局仍然是 isolated。
 - `allowBuilds: koffi: true`：pnpm 默认拦住带安装脚本的依赖，命中时连 `pnpm run` 的依赖检查都会失败。
   koffi 是 `@deepseek-ai/dsh-fs-local` 的原生绑定，随测试用的 DSH 开发依赖带进来；本包不 import 它，
   但安装过程得过这一关。
-- `minimumReleaseAgeExclude`：pnpm 11 默认不让发布不满 24 小时的版本进入安装结果，`--frozen-lockfile`
+- `minimumReleaseAgeExclude`：从 pnpm 11 起默认不让发布不满 24 小时的版本进入安装结果，`--frozen-lockfile`
   也会逐条验。本包跟着 DSH 的 `0.2.3-alpha.3` 这一代走，而它发布当天就得装上，所以那一代每条都按版本
   精确放行；过了 24 小时窗口，整段可以删掉。
 
