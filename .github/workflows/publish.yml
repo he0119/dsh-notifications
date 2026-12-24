@@ -35,7 +35,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # 发布固定使用 Node 24.22.3：与 DSH 0.2.3-alpha.3 的 engines 下限一致；可信发布要的 OIDC 由 pnpm 用它换。
+      # 发布固定使用 Node 24.22.3：与 DSH 0.4.0-alpha.1 的 engines 下限一致；可信发布要的 OIDC 由 pnpm 用它换。
       # pnpm 版本取自 package.json 的 packageManager；install: false 让装依赖排在标签校验之后。
       - uses: pnpm/setup@v3
         with:

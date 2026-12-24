@@ -54,7 +54,7 @@ async function fixture(initial: ReadonlyMap<SessionId, SessionPendingInteraction
   ctx.provide('uiWorkspace', { openSession: vi.fn() } as Context['uiWorkspace'])
   ctx.provide('locale', { register: () => () => {}, bind: () => (key: string) => key } as Context['locale'])
   ctx.provide('remote', { dshNotifications: { events } } as Context['remote'])
-  ctx.provide('remote.dshNotifications', { events } as never)
+  ctx.provide('remote:dshNotifications', { events } as never)
   const owner = ctx.plugin({ name: 'notifications-test', apply(scope: Context) { installNotifications(scope) } })
   await owner.await()
   disposers.push(() => owner.dispose())
@@ -190,7 +190,7 @@ async function nativeRouteFixture() {
   // The workspace client registers context-menu contributions during apply; menu rendering is outside this routing fixture.
   ctx.provide('contextMenus', { register: () => () => {} } as never)
   controller.apply(ctx); await ctx.sessions.refresh(); new ui.UiSession(ctx, ctx.sessions)
-  ctx.provide('uiSession.sessionStatus', { getSnapshot: () => new Map(), subscribe: () => () => {} } as never)
+  ctx.provide('uiSession:sessionStatus', { getSnapshot: () => new Map(), subscribe: () => () => {} } as never)
   Object.assign(ctx.remote, { directoryPicker: {} })
   workspace.apply(ctx, { recentViewLimit: { get: () => 10, getSnapshot: () => 10, subscribe: () => () => {} } } as never)
   const queued: NotificationDeliveryFrame[] = []; let wake: ((frame: NotificationDeliveryFrame | undefined) => void) | undefined
@@ -199,7 +199,7 @@ async function nativeRouteFixture() {
     return Object.assign(iterator, { send: (_value: never) => {}, end: () => {}, dispose: () => wake?.(undefined) })
   }
   const activateDesktop = vi.fn(async (id: string) => { expect(ctx.sessions.retainInfo(id as SessionId).getSnapshot().retainedBy.mainView).toBe(1); return { ok: true, value: true } })
-  Object.assign(ctx.remote, { dshNotifications: { events, activateDesktop } }); ctx.provide('remote.dshNotifications', { events, activateDesktop } as never)
+  Object.assign(ctx.remote, { dshNotifications: { events, activateDesktop } }); ctx.provide('remote:dshNotifications', { events, activateDesktop } as never)
   const owner = ctx.plugin({ name: 'native-notification-route', apply(scope: Context) { installNotifications(scope) } }); await owner.await()
   disposers.push(() => ctx.fiber.dispose())
   const push = (frame: NotificationDeliveryFrame) => { if (wake) { const resolve = wake; wake = undefined; resolve(frame) } else queued.push(frame) }

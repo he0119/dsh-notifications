@@ -66,3 +66,10 @@ it('emits the browser artifact as one module-table script', async () => {
   expect(source).toContain('dshNotifications')
   expect(source).not.toContain('cyanessNotifications')
 })
+
+it('names associated services with a colon in the browser artifact', async () => {
+  // DSH 0.4 的 Cordis 暂时把旧的点号键名静默换成冒号，行为测试因此分不出两种写法，只能看产物里的键名。
+  const source = await readFile(resolve('lib/client.js'), 'utf8')
+  const keys = [...source.matchAll(/["'`]((?:remote|connection|uiSession)[.:][A-Za-z]+)["'`]/g)].map(match => match[1]!)
+  expect([...new Set(keys)]).toEqual(['remote:dshNotifications'])
+})
