@@ -14,8 +14,8 @@ Status: implemented
 
 ## Decision
 
-插件最低支持 DSH `0.2.3-alpha.2`：`engines.dsh` 与 `@deepseek-ai/dsh*` 的 peer 区间都写
-`^0.2.3-alpha.2`，`devDependencies` 全部跟这一代。
+这个改动把最低支持的 DSH 提到了 `0.2.3-alpha.2`。插件只支持一条 DSH 版本线：`engines.dsh` 与
+`@deepseek-ai/dsh*` 的 peer 区间写同一个范围（现在是 `^0.4.0-alpha.1`），`devDependencies` 全部跟这一代。
 
 浏览器端的待答复与审批状态只从 `ctx.uiSession.pendingInteractions` 读。它是 ui-session 自己的
 `HostObservable<ReadonlyMap<SessionId, SessionPendingInteraction>>`，只要求 `'uiSession'` 注入，不依赖
@@ -27,7 +27,7 @@ status 包，也不需要声明子服务。本包原先只用 `SessionStatus.pen
 
 ## Alternatives considered
 
-- **在 `inject` 里加 `'uiSession.sessionStatus'`，继续读状态表**：能跑，但把只用来挂提醒的插件绑到
+- **在 `inject` 里加状态表的子服务（DSH 0.4 起键名写作 `'uiSession:sessionStatus'`），继续读状态表**：能跑，但把只用来挂提醒的插件绑到
   status 存储包上——宿主组合里没有那个包时插件永远不激活，而本包只需要 pending 这一格。
 - **同时兼容两个版本**：有 `pendingInteractions` 就用它，否则退回 `sessionStatus`。两个成员的快照形状
   与类型都要维护，0.2.3 已是当前 alpha，留一条只在旧宿主上走的路径只会让下次升级更难。

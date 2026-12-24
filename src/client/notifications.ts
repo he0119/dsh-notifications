@@ -130,7 +130,7 @@ export function installNotifications(ctx: Context, preferences: () => Notificati
     window.addEventListener('focus', refresh); document.addEventListener('visibilitychange', refresh)
     return () => { closed = true; off(); offSummaries(); waitingOutcomes.clear(); for (const binding of bindings.values()) binding.off(); bindings.clear(); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh) }
   })
-  ctx.inject(['remote', 'remote.dshNotifications'], scope => {
+  ctx.inject(['remote', 'remote:dshNotifications'], scope => {
     let controller: AbortController | undefined
     let stream: RemoteStreamHandle<NotificationDeliveryFrame, never> | undefined
     const start = (): void => {

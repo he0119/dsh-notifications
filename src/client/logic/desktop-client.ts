@@ -168,7 +168,7 @@ export function createDesktopNotificationClient(ctx: Context, onActivate: (sessi
     if (frame.activation !== undefined) await activate(frame.activation)
   }
 
-  const fiber = ctx.inject(['remote', 'remote.dshNotifications'], scope => {
+  const fiber = ctx.inject(['remote', 'remote:dshNotifications'], scope => {
     const start = (): void => {
       controller?.abort()
       stream?.dispose()

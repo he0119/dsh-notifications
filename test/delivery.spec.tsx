@@ -411,7 +411,7 @@ it('persists notification volume through the published ConfigForm and Host Confi
     $on() { return () => {} }
   }
   class SettingsTransport extends Service {
-    constructor() { super(browser, 'remote.settings') }
+    constructor() { super(browser, 'remote:settings') }
     async describe() { return { ok: true, value: { writable: host.settings.writable, hasDocument: true, namespaces: host.settings.describe() } } }
     async mutate(namespace: string, ops: Parameters<NativeContext['settings']['mutate']>[1], revision: number | undefined) {
       try { await host.settings.mutate(namespace, ops, revision); return { ok: true, value: host.settings.describe().find(row => row.ns === namespace)! } }
