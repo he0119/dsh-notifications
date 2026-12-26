@@ -4,7 +4,7 @@ English | [中文](README.md)
 
 Adds one thing to DeepSeek Harness (DSH): an alert when a conversation finishes, stops with an error, asks you a question, or waits for your approval. It works while the DSH window is in the background or you are on another browser tab.
 
-Requires DSH **^0.4.0-alpha.1**. Notification settings use its public UI controls, and development and tests use **0.4.0-alpha.1**.
+Requires DSH **^0.4.0-alpha.1**. Notification settings use its public UI controls, and development and tests use **0.4.0-alpha.2**.
 
 ## Install
 
