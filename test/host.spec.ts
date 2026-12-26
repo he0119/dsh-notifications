@@ -100,7 +100,7 @@ it('does not infer success from real native idle or duplicate a native error and
   await stream.next()
   const adapter = new Adapter()
   ctx.llm.registerAdapter(['notify-fixture'], adapter)
-  const agent = await ctx.agentLoop.create(SessionId('native-notify-error'), { provider: 'notify-fixture', model: 'fixture' })
+  const agent = (await ctx.agents.create({ sessionId: SessionId('native-notify-error'), agentOptions: { provider: 'notify-fixture', model: 'fixture' } })).agent
   adapter.mode = 'fail'
   agent.followup(createUserMessage({ content: [{ type: 'text', text: 'fail' }], source: { kind: 'user' } }))
   await agent.whenIdle()
@@ -111,7 +111,7 @@ it('does not infer success from real native idle or duplicate a native error and
   agent.cancel({ kind: 'user' })
   await agent.whenIdle()
   adapter.entered = Promise.withResolvers<void>()
-  const disposed = await ctx.agentLoop.create(SessionId('native-notify-dispose'), { provider: 'notify-fixture', model: 'fixture' })
+  const disposed = (await ctx.agents.create({ sessionId: SessionId('native-notify-dispose'), agentOptions: { provider: 'notify-fixture', model: 'fixture' } })).agent
   disposed.followup(createUserMessage({ content: [{ type: 'text', text: 'dispose' }], source: { kind: 'user' } }))
   await adapter.entered.promise
   disposed.cancel({ kind: 'disposed' })
@@ -128,7 +128,7 @@ it('fills a public idle-time error without a durable end once and starts fresh o
   await stream.next()
   const adapter = new Adapter()
   ctx.llm.registerAdapter(['notify-fixture'], adapter)
-  const agent = await ctx.agentLoop.create(SessionId('native-notify-outside-turn'), { provider: 'notify-fixture', model: 'fixture' })
+  const agent = (await ctx.agents.create({ sessionId: SessionId('native-notify-outside-turn'), agentOptions: { provider: 'notify-fixture', model: 'fixture' } })).agent
   expect(agent.status).toBe('idle')
   // Create the sentinel before reading so the fixture's await cannot split one frame in two.
   const sentinel = await createSession(ctx, SessionId('outside-turn-sentinel'))
